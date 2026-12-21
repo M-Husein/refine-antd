@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Button, Modal, type ButtonProps, type ModalProps, type UploadFile, type UploadProps } from "antd";
 import { VideoCameraOutlined } from "@ant-design/icons";
 import { FilePicker, type FilePickerProps } from "@/components/FilePicker";
-import { useRichTextEditor } from "../Context";
+import { useRichTextEditor, useRichTextEditorState } from "../Context";
 
 /** FilePicker config accepted by `<Video />`. Excludes `children` & `ref` (managed internally). */
 type FilePickerConfig = Omit<FilePickerProps, "children" | "ref">;
@@ -82,6 +82,8 @@ export const Video = ({
   const [open, setOpen] = useState(false);
   // uids already handled in this modal session (onChange fires many times per file)
   const handled = useRef(new Set<string>());
+  const isEditable = useRichTextEditorState((e) => Boolean(e?.isEditable));
+  const isDisabled = disabled || !isEditable;
 
   if (!editor) return null;
 
@@ -90,7 +92,7 @@ export const Video = ({
     accept: "video/*",
     pastable: true,
     listType: "picture",
-    disabled,
+    disabled: isDisabled,
     // No upload endpoint: embed the video as a data URL.
     customRequest: filePicker?.action ? filePicker.customRequest : readAsDataUrl,
     webcamRecord: true,
@@ -128,7 +130,7 @@ export const Video = ({
       <Button
         // ref={ref}
         icon={<VideoCameraOutlined />}
-        disabled={disabled}
+        disabled={isDisabled}
         {...buttonProps}
         onClick={() => setOpen(true)}
       />

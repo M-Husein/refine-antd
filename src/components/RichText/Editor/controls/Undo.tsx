@@ -1,7 +1,7 @@
 import { type Ref } from "react";
 import { Button, type ButtonProps } from "antd";
 import { UndoOutlined } from "@ant-design/icons";
-import { useRichTextEditor } from "../Context";
+import { useRichTextEditor, useRichTextEditorState } from "../Context";
 
 export interface UndoProps extends Omit<ButtonProps, "onClick"> {
   ref?: Ref<HTMLButtonElement>;
@@ -10,12 +10,13 @@ export interface UndoProps extends Omit<ButtonProps, "onClick"> {
 /** Editor control — undoes the last change. */
 export const Undo = (props: UndoProps) => {
   const editor = useRichTextEditor();
+  const disabled = useRichTextEditorState((e) => !e || !e.isEditable || !e.can().undo());
   if (!editor) return null;
   return (
     <Button
       // ref={ref}
       icon={<UndoOutlined />}
-      disabled={!editor.can().undo()}
+      disabled={disabled}
       onClick={() => editor.chain().focus().undo().run()}
       {...props}
     />

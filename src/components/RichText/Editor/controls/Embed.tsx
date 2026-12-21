@@ -1,7 +1,7 @@
 import { useState, type Ref } from "react";
 import { Button, Popover, Input, Space, type ButtonProps } from "antd";
 import { ContainerOutlined } from "@ant-design/icons";
-import { useRichTextEditor } from "../Context";
+import { useRichTextEditor, useRichTextEditorState } from "../Context";
 import type { EmbedProvider } from "@/components/RichText/core/nodes/Embed/security";
 
 export interface EmbedProps extends Omit<ButtonProps, "onClick"> {
@@ -11,10 +11,11 @@ export interface EmbedProps extends Omit<ButtonProps, "onClick"> {
 }
 
 /** Editor control (Phase 6) — inserts an embed (YouTube, Vimeo, custom iframe). */
-export const Embed = ({ provider = "youtube", ...props }: EmbedProps) => {
+export const Embed = ({ provider = "youtube", disabled, ...props }: EmbedProps) => {
   const editor = useRichTextEditor();
   const [open, setOpen] = useState(false);
   const [src, setSrc] = useState("");
+  const isEditable = useRichTextEditorState((e) => Boolean(e?.isEditable));
 
   if (!editor) return null;
 
@@ -47,6 +48,7 @@ export const Embed = ({ provider = "youtube", ...props }: EmbedProps) => {
       <Button 
         // ref={ref} 
         icon={<ContainerOutlined />} 
+        disabled={disabled || !isEditable}
         {...props} 
       />
     </Popover>

@@ -1,6 +1,6 @@
 import { type Ref } from "react";
 import { Select, type RefSelectProps } from "antd";
-import { useRichTextEditor } from "../Context";
+import { useRichTextEditor, useRichTextEditorState } from "../Context";
 
 export interface HeadingProps {
   /** Which heading levels to offer. Defaults to all six (1-6) plus "Paragraph". */
@@ -18,9 +18,15 @@ export const Heading = ({
   className 
 }: HeadingProps) => {
   const editor = useRichTextEditor();
+  const { current, disabled } = useRichTextEditorState((e) =>
+    e
+      ? {
+          current: levels.find((level) => e.isActive("heading", { level })) ?? 0,
+          disabled: !e.isEditable,
+        }
+      : { current: 0, disabled: true },
+  );
   if (!editor) return null;
-
-  const current = levels.find((level) => editor.isActive("heading", { level })) ?? 0;
 
   return (
     <Select
@@ -28,6 +34,7 @@ export const Heading = ({
       style={{ width: 105, ...style }}
       className={className}
       value={current}
+      disabled={disabled}
       onChange={(level: number) => {
         if (level === 0) {
           editor.chain().focus().setParagraph().run();

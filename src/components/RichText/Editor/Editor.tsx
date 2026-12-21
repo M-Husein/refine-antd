@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useEditor } from "@tiptap/react";
 import type { AnyExtension } from "@tiptap/core";
+import { TextSelection } from "@tiptap/pm/state";
 import { createCoreExtensions } from "@/components/RichText/core/extensions/core";
 import { mergeExtensions } from "@/components/RichText/core/extensions/merge";
 import { createTaskItemForEditor } from "@/components/RichText/core/extensions/task-item";
@@ -72,7 +73,13 @@ export const Editor = ({
     extensions,
     editable: !readOnly,
     content: initialContent,
-    onUpdate: ({ editor: e }) => {
+    onUpdate: ({ editor: e, transaction }) => {
+      // Only real document changes are content updates. `setEditable` emits
+      // an "update" event too (e.g. on mount / readOnly toggle); treating
+      // that as a change re-serialized the document, called onChange, and
+      // made the value-sync effect below run setContent on mount — which
+      // moved the selection to the end of the document.
+      if (!transaction.docChanged) return;
       const next = serializeContent(e.getJSON(), format, extensions);
       synced.current = { value: next, format };
       onChange?.(next);
@@ -81,7 +88,8 @@ export const Editor = ({
 
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
-    editor.setEditable(!readOnly);
+    const nextEditable = !readOnly;
+    if (editor.isEditable !== nextEditable) editor.setEditable(nextEditable);
   }, [editor, readOnly]);
 
   useEffect(() => {
@@ -89,8 +97,19 @@ export const Editor = ({
     if (value === undefined) return;
     if (synced.current.value === value && synced.current.format === format) return;
     synced.current = { value, format };
+    const previousFrom = editor.state.selection.from;
     const doc = parseContent(value, format, extensions);
     editor.commands.setContent(doc, { emitUpdate: false });
+    if (editor.isDestroyed) return;
+    // Replacing the whole document maps the old selection into the new one
+    // at the former range's end, which can land on an atom/leaf node as a
+    // NodeSelection (e.g. the trailing embed) and make marks/lists look
+    // unavailable. Put the caret back on the nearest text instead.
+    const near = Math.min(previousFrom, editor.state.doc.content.size);
+    const selection = TextSelection.near(editor.state.doc.resolve(near));
+    if (!editor.state.selection.eq(selection)) {
+      editor.view.dispatch(editor.state.tr.setSelection(selection));
+    }
     // `extensions` is deliberately not a dependency: a new schema must not
     // re-apply the value on its own.
     // eslint-disable-next-line react-hooks/exhaustive-deps
