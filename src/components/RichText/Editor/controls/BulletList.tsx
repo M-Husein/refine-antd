@@ -22,6 +22,7 @@ export const BulletList = (props: BulletListProps) => {
       type={active ? "primary" : "default"}
       icon={<UnorderedListOutlined />}
       disabled={disabled}
+      title="Bullet list"
       onClick={() => editor.chain().focus().toggleBulletList().run()}
       {...props}
     />

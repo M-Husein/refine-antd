@@ -17,6 +17,7 @@ export const Undo = (props: UndoProps) => {
       // ref={ref}
       icon={<UndoOutlined />}
       disabled={disabled}
+      title="Undo"
       onClick={() => editor.chain().focus().undo().run()}
       {...props}
     />

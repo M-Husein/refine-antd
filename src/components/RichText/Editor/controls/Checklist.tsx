@@ -22,6 +22,7 @@ export const Checklist = (props: ChecklistProps) => {
       type={active ? "primary" : "default"}
       icon={<CheckOutlined />}
       disabled={disabled}
+      title="Checklist"
       onClick={() => editor.chain().focus().toggleTaskList().run()}
       {...props}
     />

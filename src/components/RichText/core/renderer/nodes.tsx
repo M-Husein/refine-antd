@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { JSONContent } from "@tiptap/core";
 import { Checkbox } from "antd";
 import { renderMarks, type MarkRenderer } from "./marks";
@@ -56,13 +56,28 @@ export { renderInline, renderChildren };
  * and Viewer keep rendering those nodes identically without the Viewer
  * ever touching ProseMirror/NodeViews.
  */
+const textAlignStyle = (value: unknown): CSSProperties | undefined => {
+  if (value === "left" || value === "center" || value === "right" || value === "justify") {
+    return { textAlign: value };
+  }
+  return undefined;
+};
+
 export const defaultNodeRenderers: Record<string, NodeRenderer> = {
   doc: (node, key, ctx) => <div key={key}>{renderChildren(node.content, ctx)}</div>,
-  paragraph: (node, key, ctx) => <p key={key}>{renderInline(node.content, ctx)}</p>,
+  paragraph: (node, key, ctx) => (
+    <p key={key} style={textAlignStyle(node.attrs?.textAlign)}>
+      {renderInline(node.content, ctx)}
+    </p>
+  ),
   heading: (node, key, ctx) => {
     const level = Math.min(Math.max(Number(node.attrs?.level ?? 1), 1), 6);
     const Tag = `h${level}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
-    return <Tag key={key}>{renderInline(node.content, ctx)}</Tag>;
+    return (
+      <Tag key={key} style={textAlignStyle(node.attrs?.textAlign)}>
+        {renderInline(node.content, ctx)}
+      </Tag>
+    );
   },
   bulletList: (node, key, ctx) => <ul key={key}>{renderChildren(node.content, ctx)}</ul>,
   orderedList: (node, key, ctx) => (

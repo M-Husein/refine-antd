@@ -17,6 +17,7 @@ export const Redo = (props: RedoProps) => {
       // ref={ref}
       icon={<RedoOutlined />}
       disabled={disabled}
+      title="Redo"
       onClick={() => editor.chain().focus().redo().run()}
       {...props}
     />

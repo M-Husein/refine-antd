@@ -22,6 +22,7 @@ export const OrderedList = (props: OrderedListProps) => {
       type={active ? "primary" : "default"}
       icon={<OrderedListOutlined />}
       disabled={disabled}
+      title="Ordered list"
       onClick={() => editor.chain().focus().toggleOrderedList().run()}
       {...props}
     />
