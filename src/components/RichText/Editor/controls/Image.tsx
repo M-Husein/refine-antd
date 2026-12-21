@@ -77,6 +77,7 @@ export const Image = ({
   getUrl = defaultGetUrl,
   disabled,
   filePicker,
+  title = "Insert image",
   // ref,
   ...buttonProps
 }: ImageProps) => {
@@ -138,6 +139,7 @@ export const Image = ({
         // ref={ref}
         icon={<PictureOutlined />}
         disabled={isDisabled}
+        title={title}
         {...buttonProps}
         onClick={() => setOpen(true)}
       />

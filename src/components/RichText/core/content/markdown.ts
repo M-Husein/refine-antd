@@ -21,7 +21,7 @@
 
 import MarkdownIt from "markdown-it";
 import type { AnyExtension, JSONContent } from "@tiptap/core";
-import { htmlToJson } from "./html";
+import { htmlToJson, jsonToHtml } from "./html";
 import type { MarkdownRepresentation } from "@/components/RichText/core/types";
 import { serializeTable } from "./table-markdown";
 import { describeLinkForMarkdown, type LinkAttrs } from "./link-markdown";
@@ -153,22 +153,49 @@ const indentLines = (text: string, prefix: string): string =>
     .map((line) => (line.length ? prefix + line : line))
     .join("\n");
 
+const NON_DEFAULT_ALIGNMENTS = new Set(["center", "right", "justify"]);
+
+const hasVisibleTextAlign = (node: JSONContent): boolean => {
+  if (node.type !== "paragraph" && node.type !== "heading") return false;
+  const alignment = node.attrs?.textAlign;
+  return typeof alignment === "string" && NON_DEFAULT_ALIGNMENTS.has(alignment);
+};
+
+const containsVisibleTextAlign = (node: JSONContent): boolean =>
+  hasVisibleTextAlign(node) || (node.content ?? []).some(containsVisibleTextAlign);
+
+const blockToHtml = (node: JSONContent, extensions: AnyExtension[]): string =>
+  jsonToHtml({ type: "doc", content: [node] }, extensions).trim();
+
 const serializeListItems = (
   items: JSONContent[] = [],
   ordered: boolean,
+  extensions: AnyExtension[],
 ): string =>
   items
     .map((item, index) => {
       const marker = ordered ? `${index + 1}.` : "-";
       const body = (item.content ?? [])
-        .map((child) => serializeNode(child))
+        .map((child) => serializeNode(child, extensions))
         .join("\n")
         .trim();
       return `${marker} ${body}`;
     })
     .join("\n");
 
-const serializeNode = (node: JSONContent): string => {
+const serializeNode = (node: JSONContent, extensions: AnyExtension[]): string => {
+  // Markdown has no native syntax for block alignment. An aligned
+  // paragraph/heading — or any container (list, blockquote, table, ...)
+  // holding one — is written as raw HTML using the full schema, so inline
+  // marks, links and media inside it survive the round trip too.
+  if (
+    hasVisibleTextAlign(node) ||
+    ((node.type !== "paragraph" && node.type !== "heading") &&
+      containsVisibleTextAlign(node))
+  ) {
+    return blockToHtml(node, extensions);
+  }
+
   switch (node.type) {
     case "paragraph":
       return serializeInline(node.content) || "";
@@ -177,15 +204,15 @@ const serializeNode = (node: JSONContent): string => {
       return `${"#".repeat(level)} ${serializeInline(node.content)}`;
     }
     case "bulletList":
-      return serializeListItems(node.content, false);
+      return serializeListItems(node.content, false, extensions);
     case "orderedList":
-      return serializeListItems(node.content, true);
+      return serializeListItems(node.content, true, extensions);
     case "taskList":
       return (node.content ?? [])
         .map((item) => {
           const checked = Boolean(item.attrs?.checked);
           const body = (item.content ?? [])
-            .map((child) => serializeNode(child))
+            .map((child) => serializeNode(child, extensions))
             .join("\n")
             .trim();
           return `- [${checked ? "x" : " "}] ${body}`;
@@ -193,7 +220,9 @@ const serializeNode = (node: JSONContent): string => {
         .join("\n");
     case "blockquote":
       return indentLines(
-        (node.content ?? []).map((child) => serializeNode(child)).join("\n\n"),
+        (node.content ?? [])
+          .map((child) => serializeNode(child, extensions))
+          .join("\n\n"),
         "> ",
       );
     case "codeBlock":
@@ -223,9 +252,12 @@ const serializeNode = (node: JSONContent): string => {
   }
 };
 
-export const jsonToMarkdown = (doc: JSONContent): string =>
+export const jsonToMarkdown = (
+  doc: JSONContent,
+  extensions: AnyExtension[],
+): string =>
   (doc.content ?? [])
-    .map((node) => serializeNode(node))
+    .map((node) => serializeNode(node, extensions))
     .filter((s) => s.length > 0)
     .join("\n\n")
     .trim() + "\n";

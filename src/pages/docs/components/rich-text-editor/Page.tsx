@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Button, Card, Divider, Segmented, Space, Tooltip } from "antd";
+import { Button, Card, Divider, Segmented, Space } from "antd";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import {
   Editor,
@@ -9,6 +9,7 @@ import {
   Underline,
   Strikethrough,
   Heading,
+  TextAlign,
   BulletList,
   OrderedList,
   Checklist,
@@ -43,6 +44,7 @@ const Toolbar = () => {
       className="w-full p-1 !sticky top-12 z-1 bg-white"
     >
       <Heading />
+      <TextAlign />
       <Space.Compact>
         <Bold />
         <Italic />
@@ -53,9 +55,7 @@ const Toolbar = () => {
         <BulletList />
         <OrderedList />
         <Checklist />
-        <Tooltip title="Code block">
-          <CodeBlockControl />
-        </Tooltip>
+        <CodeBlockControl />
       </Space.Compact>
       <Link />
       <TableControl />

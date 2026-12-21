@@ -54,9 +54,13 @@ Di dalam form (`value`/`onChange` disuntikkan oleh `Form.Item`):
 
 ## Control
 
-`Bold`, `Italic`, `Underline`, `Strikethrough`, `Heading`, `BulletList`, `OrderedList`, `Checklist`, `CodeBlockControl`, `Link`, `TableControl`, `TableToolbar`, `ImageControl`, `VideoControl`, `AudioControl`, `EmbedControl`, `MathControl`, `Undo`, `Redo`, `FindAndReplace`.
+`Bold`, `Italic`, `Underline`, `Strikethrough`, `Heading`, `TextAlign`, `BulletList`, `OrderedList`, `Checklist`, `CodeBlockControl`, `Link`, `TableControl`, `TableToolbar`, `ImageControl`, `VideoControl`, `AudioControl`, `EmbedControl`, `MathControl`, `Undo`, `Redo`, `FindAndReplace`.
+
+`TextAlign` adalah dropdown selectable untuk alignment paragraf/heading (`left`, `center`, `right`, `justify`; batasi lewat prop `alignments`). Nilainya disimpan di JSON sebagai `attrs.textAlign` dan dirender sebagai `style="text-align:..."` di HTML; memilih Left mengembalikan atribut ke default.
 
 Control membutuhkan extension yang sesuai, mis. `ImageControl` butuh extension image dari `createEditorExtensions()`. Di luar `<Editor>` control tidak merender apa pun. `useRichTextEditor()` mengembalikan instance editor Tiptap untuk control buatan sendiri.
+
+Setiap control toolbar menerima prop `title` (atribut `title` native) dan punya default sesuai fungsinya (mis. `Embed YouTube` untuk `EmbedControl` dengan `provider="youtube"`, `Insert link`, `Insert table`). Berikan `title` untuk menggantinya.
 
 ### ImageControl
 
@@ -192,7 +196,7 @@ Embed hanya merender YouTube dan Vimeo secara default. Provider `custom` hanya m
 
 ## Markdown
 
-Serialisasi Markdown tidak menghilangkan informasi: hal yang tidak bisa diekspresikan Markdown (alignment gambar, lebar kolom tabel, embed, ...) memakai fallback HTML inline. Math memakai `$...$` / `$$...$$`.
+Serialisasi Markdown tidak menghilangkan informasi: hal yang tidak bisa diekspresikan Markdown (alignment gambar, alignment teks pada paragraf/heading, lebar kolom tabel, embed, ...) memakai fallback HTML inline. Paragraf atau heading yang ter-align — atau seluruh list/blockquote/table yang memuatnya — ditulis sebagai HTML; Left/default tetap Markdown native. Math memakai `$...$` / `$$...$$`.
 
 HTML yang ditulis editor (format `html` dan fallback HTML di dalam Markdown):
 - **Style inline ditulis ringkas**: `style="max-width:100%;height:auto"`, tanpa spasi setelah `:` atau `;` dan tanpa `;` di akhir. `jsonToHtml` menerapkan `compactHtmlStyles` (`core/content/style-attr.ts`) pada setiap atribut `style` dan menulis nama atributnya dengan huruf kecil. Fungsi itu hanya menyentuh teks di dalam tag, sehingga teks yang kebetulan memuat `style="..."` tidak pernah berubah.

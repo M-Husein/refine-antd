@@ -22,6 +22,7 @@ export const Italic = (props: ItalicProps) => {
       type={active ? "primary" : "default"}
       icon={<ItalicOutlined />}
       disabled={disabled}
+      title="Italic"
       onClick={() => editor.chain().focus().toggleItalic().run()}
       {...props}
     />

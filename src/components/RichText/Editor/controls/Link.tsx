@@ -145,6 +145,7 @@ export const Link = (props: LinkProps) => {
         type={active ? "primary" : "default"}
         icon={<LinkOutlined />}
         disabled={disabled}
+        title="Insert link"
         onClick={openModal}
         {...props}
       />

@@ -20,7 +20,7 @@ export const serializeContent = (
     case "html":
       return jsonToHtml(doc, extensions);
     case "markdown":
-      return jsonToMarkdown(doc);
+      return jsonToMarkdown(doc, extensions);
     default: {
       const _exhaustive: never = format;
       throw new Error(`[rte] Unknown content format: ${String(_exhaustive)}`);

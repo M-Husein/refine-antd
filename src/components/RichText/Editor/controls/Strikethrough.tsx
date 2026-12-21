@@ -22,6 +22,7 @@ export const Strikethrough = (props: StrikethroughProps) => {
       type={active ? "primary" : "default"}
       icon={<StrikethroughOutlined />}
       disabled={disabled}
+      title="Strikethrough"
       onClick={() => editor.chain().focus().toggleStrike().run()}
       {...props}
     />

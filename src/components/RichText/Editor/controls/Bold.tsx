@@ -22,6 +22,7 @@ export const Bold = (props: BoldProps) => {
       type={active ? "primary" : "default"}
       icon={<BoldOutlined />}
       disabled={disabled}
+      title="Bold"
       onClick={() => editor.chain().focus().toggleBold().run()}
       {...props}
     />

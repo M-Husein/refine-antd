@@ -75,6 +75,7 @@ export const Video = ({
   getUrl = defaultGetUrl,
   disabled,
   filePicker,
+  title = "Insert video",
   // ref,
   ...buttonProps
 }: VideoProps) => {
@@ -131,6 +132,7 @@ export const Video = ({
         // ref={ref}
         icon={<VideoCameraOutlined />}
         disabled={isDisabled}
+        title={title}
         {...buttonProps}
         onClick={() => setOpen(true)}
       />

@@ -28,6 +28,7 @@ export const CodeBlock = (props: CodeBlockProps) => {
       type={active ? "primary" : "default"}
       icon={<CodeOutlined />}
       disabled={disabled}
+      title="Code block"
       onClick={() => editor.chain().focus().toggleCodeBlock().run()}
       {...props}
     />

@@ -167,6 +167,7 @@ export const Table = ({
         // ref={ref} 
         icon={<TableOutlined />} 
         disabled={!canInsert} 
+        title="Insert table"
         {...props} 
       />
     </Popover>

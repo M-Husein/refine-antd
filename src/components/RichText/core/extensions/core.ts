@@ -20,6 +20,7 @@ import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Link } from "./link";
+import { TextAlign } from "./text-align";
 import { CodeBlock } from "@/components/RichText/core/nodes/CodeBlock/extension";
 
 export interface CoreExtensionsOptions {
@@ -68,6 +69,7 @@ export const createCoreExtensions = (
     }),
     TaskList,
     taskItem,
+    TextAlign,
     ...(placeholder ? [Placeholder.configure({ placeholder })] : []),
   ];
 };

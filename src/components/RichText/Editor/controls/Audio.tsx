@@ -8,7 +8,7 @@ export interface AudioProps extends Omit<ButtonProps, "onClick"> {
 }
 
 /** Editor control (Phase 6) — inserts an audio file from a direct file URL. */
-export const Audio = ({ disabled, ...props }: AudioProps) => {
+export const Audio = ({ disabled, title = "Insert audio", ...props }: AudioProps) => {
   const editor = useRichTextEditor();
   const [open, setOpen] = useState(false);
   const [src, setSrc] = useState("");
@@ -49,6 +49,7 @@ export const Audio = ({ disabled, ...props }: AudioProps) => {
         // ref={ref} 
         icon={<CustomerServiceOutlined />} 
         disabled={disabled || !isEditable}
+        title={title}
         {...props} 
       />
     </Popover>

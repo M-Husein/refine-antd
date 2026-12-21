@@ -22,6 +22,13 @@ export const initialJson: JSONContent = {
       ],
     },
     {
+      type: "paragraph",
+      attrs: { textAlign: "center" },
+      content: [
+        { type: "text", text: "Text alignment demo: use the align control in the toolbar to switch between left, center, right and justify." },
+      ],
+    },
+    {
       type: "heading",
       attrs: { level: 2 },
       content: [{ type: "text", text: "Heading 2" }],
@@ -214,6 +221,8 @@ export const initialJson: JSONContent = {
 export const initialMarkdown = `# Tiptap \\+ Ant Design RTE — full feature demo
 
 Phases 1-3 \\(marks, lists, links\\) plus 4-6 \\(table, image, video, audio, embed\\) are all wired up below\\. Try **editing**, _formatting_, inserting media, or flipping to the read\\-only viewer with the toggle above\\.
+
+<p style="text-align:center">Text alignment demo: use the align control in the toolbar to switch between left, center, right and justify.</p>
 
 ## Heading 2
 

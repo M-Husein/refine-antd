@@ -22,6 +22,7 @@ export const Underline = (props: UnderlineProps) => {
       type={active ? "primary" : "default"}
       icon={<UnderlineOutlined />}
       disabled={disabled}
+      title="Underline"
       onClick={() => editor.chain().focus().toggleUnderline().run()}
       {...props}
     />

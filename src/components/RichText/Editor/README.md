@@ -54,9 +54,13 @@ Inside a form (`value`/`onChange` are what `Form.Item` injects):
 
 ## Controls
 
-`Bold`, `Italic`, `Underline`, `Strikethrough`, `Heading`, `BulletList`, `OrderedList`, `Checklist`, `CodeBlockControl`, `Link`, `TableControl`, `TableToolbar`, `ImageControl`, `VideoControl`, `AudioControl`, `EmbedControl`, `MathControl`, `Undo`, `Redo`, `FindAndReplace`.
+`Bold`, `Italic`, `Underline`, `Strikethrough`, `Heading`, `TextAlign`, `BulletList`, `OrderedList`, `Checklist`, `CodeBlockControl`, `Link`, `TableControl`, `TableToolbar`, `ImageControl`, `VideoControl`, `AudioControl`, `EmbedControl`, `MathControl`, `Undo`, `Redo`, `FindAndReplace`.
+
+`TextAlign` is a selectable dropdown for paragraph/heading alignment (`left`, `center`, `right`, `justify`; limit with the `alignments` prop). The value is stored as JSON `attrs.textAlign` and rendered as `style="text-align:..."` in HTML; choosing Left resets the attribute to the default.
 
 Controls need the matching extension, e.g. `ImageControl` needs the image extension from `createEditorExtensions()`. They render nothing outside `<Editor>`. `useRichTextEditor()` returns the live Tiptap editor for your own controls.
+
+Every toolbar control accepts a `title` prop (native `title` attribute) and has a default matching its function (e.g. `Embed YouTube` for `EmbedControl` with `provider="youtube"`, `Insert link`, `Insert table`). Pass `title` to override it.
 
 ### ImageControl
 
@@ -192,7 +196,7 @@ Embeds only render YouTube and Vimeo by default. A `custom` provider only render
 
 ## Markdown
 
-Markdown is serialized without losing information: constructs that Markdown cannot express (image alignment, table column widths, embeds, ...) fall back to inline HTML. Math is `$...$` / `$$...$$`.
+Markdown is serialized without losing information: constructs that Markdown cannot express (image alignment, text alignment on paragraphs/headings, table column widths, embeds, ...) fall back to inline HTML. An aligned paragraph or heading — or a whole list/blockquote/table holding one — is written as HTML; Left/default stays native Markdown. Math is `$...$` / `$$...$$`.
 
 The HTML written by the editor (the `html` format and the HTML fallback inside Markdown):
 - **Inline styles are compact**: `style="max-width:100%;height:auto"`, with no spaces after `:` or `;` and no trailing `;`. `jsonToHtml` applies `compactHtmlStyles` (`core/content/style-attr.ts`) to every `style` attribute and writes the attribute name in lowercase. It only touches text inside tags, so text that happens to contain `style="..."` is never changed.

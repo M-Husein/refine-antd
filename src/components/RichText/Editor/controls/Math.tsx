@@ -21,7 +21,7 @@ export interface MathProps extends Omit<ButtonProps, "onClick"> {
  * colliding with the global `Math` object happens at the editor-entry.ts
  * export boundary, same as `Image as ImageControl` etc.
  */
-export const Math = ({ disabled, ...props }: MathProps) => {
+export const Math = ({ disabled, title = "Insert math", ...props }: MathProps) => {
   const editor = useRichTextEditor();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"inline" | "block">("inline");
@@ -74,6 +74,7 @@ export const Math = ({ disabled, ...props }: MathProps) => {
         // ref={ref} 
         icon={<FunctionOutlined />} 
         disabled={disabled || !isEditable}
+        title={title}
         onClick={() => setOpen(true)} 
       />
       <Modal 

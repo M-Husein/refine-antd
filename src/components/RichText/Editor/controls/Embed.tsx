@@ -11,13 +11,21 @@ export interface EmbedProps extends Omit<ButtonProps, "onClick"> {
 }
 
 /** Editor control (Phase 6) — inserts an embed (YouTube, Vimeo, custom iframe). */
-export const Embed = ({ provider = "youtube", disabled, ...props }: EmbedProps) => {
+export const Embed = ({ provider = "youtube", disabled, title, ...props }: EmbedProps) => {
   const editor = useRichTextEditor();
   const [open, setOpen] = useState(false);
   const [src, setSrc] = useState("");
   const isEditable = useRichTextEditorState((e) => Boolean(e?.isEditable));
 
   if (!editor) return null;
+
+  const embedTitle =
+    title ??
+    (provider === "youtube"
+      ? "Embed YouTube"
+      : provider === "vimeo"
+        ? "Embed Vimeo"
+        : "Embed iframe");
 
   const apply = () => {
     if (src) editor.chain().focus().setEmbed({ src, provider }).run();
@@ -33,7 +41,7 @@ export const Embed = ({ provider = "youtube", disabled, ...props }: EmbedProps) 
       content={
         <Space.Compact>
           <Input
-            // placeholder="https://youtube.com/watch?v=..."
+            placeholder="https://youtube.com/watch?v=..."
             value={src}
             onChange={(e) => setSrc(e.target.value)}
             onPressEnter={apply}
@@ -49,6 +57,7 @@ export const Embed = ({ provider = "youtube", disabled, ...props }: EmbedProps) 
         // ref={ref} 
         icon={<ContainerOutlined />} 
         disabled={disabled || !isEditable}
+        title={embedTitle}
         {...props} 
       />
     </Popover>

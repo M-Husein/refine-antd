@@ -191,7 +191,7 @@ export const TableToolbar = ({ className }: TableToolbarProps) => {
         }} 
         {...dropdownProps}
       >
-        <Button size="small" type="text" icon={<InsertRowBelowOutlined />}>
+        <Button size="small" type="text" icon={<InsertRowBelowOutlined />} title="Row operations">
           Row <DownOutlined />
         </Button>
       </Dropdown>
@@ -202,7 +202,7 @@ export const TableToolbar = ({ className }: TableToolbarProps) => {
         }} 
         {...dropdownProps}
       >
-        <Button size="small" type="text" icon={<InsertRowRightOutlined />}>
+        <Button size="small" type="text" icon={<InsertRowRightOutlined />} title="Column operations">
           Column <DownOutlined />
         </Button>
       </Dropdown>
@@ -218,6 +218,7 @@ export const TableToolbar = ({ className }: TableToolbarProps) => {
           type="text"
           icon={<MergeCellsOutlined />}
           disabled={!canMerge && !canSplit}
+          title="Merge / split cells"
         >
           Merge <DownOutlined />
         </Button>
@@ -229,7 +230,7 @@ export const TableToolbar = ({ className }: TableToolbarProps) => {
         }} 
         {...dropdownProps}
       >
-        <Button size="small" type="text" icon={<BorderOuterOutlined />}>
+        <Button size="small" type="text" icon={<BorderOuterOutlined />} title="Header options">
           Header <DownOutlined />
         </Button>
       </Dropdown>
