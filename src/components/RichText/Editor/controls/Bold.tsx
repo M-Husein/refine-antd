@@ -1,7 +1,7 @@
 import { type Ref } from "react";
 import { Button, type ButtonProps } from "antd";
 import { BoldOutlined } from "@ant-design/icons";
-import { useRichTextEditor } from "../Context";
+import { useRichTextEditor, useRichTextEditorState } from "../Context";
 
 export interface BoldProps extends Omit<ButtonProps, "onClick"> {
   ref?: Ref<HTMLButtonElement>;
@@ -10,13 +10,18 @@ export interface BoldProps extends Omit<ButtonProps, "onClick"> {
 /** Editor control — toggles the bold mark. Not a toolbar; place it anywhere. */
 export const Bold = (props: BoldProps) => {
   const editor = useRichTextEditor();
+  const { active, disabled } = useRichTextEditorState((e) =>
+    e
+      ? { active: e.isActive("bold"), disabled: !e.isEditable || !e.can().chain().focus().toggleBold().run() }
+      : { active: false, disabled: true },
+  );
   if (!editor) return null;
   return (
     <Button
       // ref={ref}
-      type={editor.isActive("bold") ? "primary" : "default"}
+      type={active ? "primary" : "default"}
       icon={<BoldOutlined />}
-      disabled={!editor.can().chain().focus().toggleBold().run()}
+      disabled={disabled}
       onClick={() => editor.chain().focus().toggleBold().run()}
       {...props}
     />

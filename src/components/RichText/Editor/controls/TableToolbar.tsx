@@ -16,7 +16,7 @@ import {
 } from "@ant-design/icons";
 import type { Editor } from "@tiptap/core";
 import type { VirtualElement } from "@floating-ui/dom";
-import { useRichTextEditor } from "../Context";
+import { useRichTextEditor, useRichTextEditorState } from "../Context";
 
 export interface TableToolbarProps {
   /** Extra class on the floating toolbar card. */
@@ -58,10 +58,11 @@ const findTableDom = (editor: Editor): HTMLElement | null => {
  *     open, so the BubbleMenu plugin's focus-based `shouldShow`/blur logic
  *     doesn't hide the toolbar the moment you click a menu item.
  *  2. `shouldShow`, `options` and `getReferencedVirtualElement` are
- *     memoised on the (stable) editor instance. The BubbleMenu React
- *     wrapper re-dispatches an "updateOptions" transaction whenever any of
- *     those props change identity; since `useEditor` re-renders on every
- *     transaction, inline closures would spin an update loop.
+ *     memoised on the (stable) editor instance and the reactive
+ *     `isEditable` flag. The BubbleMenu React wrapper re-dispatches an
+ *     "updateOptions" transaction whenever any of those props change
+ *     identity; since this component subscribes to editor state (and so
+ *     re-renders), inline closures would spin an update loop.
  *
  * Not a Toolbar component (RULE 4/5/6) — drop it anywhere inside
  * `<Editor>` and it manages its own visibility.
@@ -69,10 +70,16 @@ const findTableDom = (editor: Editor): HTMLElement | null => {
 export const TableToolbar = ({ className }: TableToolbarProps) => {
   const editor = useRichTextEditor();
   const menuRef = useRef<HTMLDivElement>(null);
+  const isEditable = useRichTextEditorState((e) => Boolean(e?.isEditable));
+  const { canMerge, canSplit } = useRichTextEditorState((e) =>
+    e
+      ? { canMerge: e.can().mergeCells(), canSplit: e.can().splitCell() }
+      : { canMerge: false, canSplit: false },
+  );
 
   const shouldShow = useCallback(
-    () => Boolean(editor?.isEditable && editor.isActive("table")),
-    [editor],
+    () => Boolean(editor?.isEditable && isEditable && editor.isActive("table")),
+    [editor, isEditable],
   );
 
   const getReferencedVirtualElement = useCallback((): VirtualElement | null => {
@@ -101,8 +108,6 @@ export const TableToolbar = ({ className }: TableToolbarProps) => {
   if (!editor) return null;
 
   const run = (fn: (e: Editor) => void) => () => fn(editor);
-  const canMerge = editor.can().mergeCells();
-  const canSplit = editor.can().splitCell();
 
   const rowItems: MenuProps["items"] = [
     { key: "above", icon: <InsertRowAboveOutlined />, label: "Insert row above" },

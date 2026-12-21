@@ -1,7 +1,7 @@
 import { type Ref } from "react";
 import { Button, type ButtonProps } from "antd";
 import { CodeOutlined } from "@ant-design/icons";
-import { useRichTextEditor } from "../Context";
+import { useRichTextEditor, useRichTextEditorState } from "../Context";
 
 export interface CodeBlockProps extends Omit<ButtonProps, "onClick"> {
   ref?: Ref<HTMLButtonElement>;
@@ -16,12 +16,18 @@ export interface CodeBlockProps extends Omit<ButtonProps, "onClick"> {
  */
 export const CodeBlock = (props: CodeBlockProps) => {
   const editor = useRichTextEditor();
+  const { active, disabled } = useRichTextEditorState((e) =>
+    e
+      ? { active: e.isActive("codeBlock"), disabled: !e.isEditable || !e.can().chain().focus().toggleCodeBlock().run() }
+      : { active: false, disabled: true },
+  );
   if (!editor) return null;
   return (
     <Button
       // ref={ref}
-      type={editor.isActive("codeBlock") ? "primary" : "default"}
+      type={active ? "primary" : "default"}
       icon={<CodeOutlined />}
+      disabled={disabled}
       onClick={() => editor.chain().focus().toggleCodeBlock().run()}
       {...props}
     />

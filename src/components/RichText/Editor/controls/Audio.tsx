@@ -1,17 +1,18 @@
 import { useState, type Ref } from "react";
 import { Button, Popover, Input, Space, type ButtonProps } from "antd";
 import { CustomerServiceOutlined } from "@ant-design/icons";
-import { useRichTextEditor } from "../Context";
+import { useRichTextEditor, useRichTextEditorState } from "../Context";
 
 export interface AudioProps extends Omit<ButtonProps, "onClick"> {
   ref?: Ref<HTMLButtonElement>;
 }
 
 /** Editor control (Phase 6) — inserts an audio file from a direct file URL. */
-export const Audio = (props: AudioProps) => {
+export const Audio = ({ disabled, ...props }: AudioProps) => {
   const editor = useRichTextEditor();
   const [open, setOpen] = useState(false);
   const [src, setSrc] = useState("");
+  const isEditable = useRichTextEditorState((e) => Boolean(e?.isEditable));
 
   if (!editor) return null;
 
@@ -47,6 +48,7 @@ export const Audio = (props: AudioProps) => {
       <Button 
         // ref={ref} 
         icon={<CustomerServiceOutlined />} 
+        disabled={disabled || !isEditable}
         {...props} 
       />
     </Popover>

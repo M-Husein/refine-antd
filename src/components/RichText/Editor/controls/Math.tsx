@@ -3,7 +3,7 @@ import { Button, Modal, Segmented, type ButtonProps } from "antd";
 import { FunctionOutlined } from "@ant-design/icons";
 import "mathlive";
 import type { MathfieldElement } from "mathlive";
-import { useRichTextEditor } from "../Context";
+import { useRichTextEditor, useRichTextEditorState } from "../Context";
 
 export interface MathProps extends Omit<ButtonProps, "onClick"> {
   ref?: Ref<HTMLButtonElement>;
@@ -21,10 +21,11 @@ export interface MathProps extends Omit<ButtonProps, "onClick"> {
  * colliding with the global `Math` object happens at the editor-entry.ts
  * export boundary, same as `Image as ImageControl` etc.
  */
-export const Math = (props: MathProps) => {
+export const Math = ({ disabled, ...props }: MathProps) => {
   const editor = useRichTextEditor();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"inline" | "block">("inline");
+  const isEditable = useRichTextEditorState((e) => Boolean(e?.isEditable));
   const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
   const fieldRef = useRef<MathfieldElement | null>(null);
 
@@ -72,6 +73,7 @@ export const Math = (props: MathProps) => {
         {...props} 
         // ref={ref} 
         icon={<FunctionOutlined />} 
+        disabled={disabled || !isEditable}
         onClick={() => setOpen(true)} 
       />
       <Modal 

@@ -2,7 +2,7 @@ import { useState, type Ref } from "react";
 import { Button, Popover, type ButtonProps } from "antd";
 import { TableOutlined } from "@ant-design/icons";
 import type { Editor } from "@tiptap/core";
-import { useRichTextEditor } from "../Context";
+import { useRichTextEditor, useRichTextEditorState } from "../Context";
 
 export interface TableProps extends Omit<ButtonProps, "onClick"> {
   /** Largest selectable grid height in the picker. Default 10. */
@@ -137,9 +137,10 @@ export const Table = ({
 }: TableProps) => {
   const editor = useRichTextEditor();
   const [open, setOpen] = useState(false);
+  const canInsert = useRichTextEditorState((e) =>
+    e ? Boolean(e.isEditable && (e.can().insertTable?.({ rows: 2, cols: 2, withHeaderRow }) ?? false)) : false,
+  );
   if (!editor) return null;
-
-  const canInsert = editor.can().insertTable?.({ rows: 2, cols: 2, withHeaderRow }) ?? false;
 
   const insert = (rows: number, cols: number) => {
     const width = columnWidth ?? DEFAULT_COLUMN_WIDTH;

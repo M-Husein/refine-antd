@@ -2,7 +2,7 @@ import { useState, type Ref } from "react";
 import { Modal, Form, Input, Select, Button, Typography, type ButtonProps } from "antd";
 import { LinkOutlined } from "@ant-design/icons";
 import { NodeSelection } from "@tiptap/pm/state";
-import { useRichTextEditor } from "../Context";
+import { useRichTextEditor, useRichTextEditorState } from "../Context";
 
 export interface LinkProps extends Omit<ButtonProps, "onClick"> {
   ref?: Ref<HTMLButtonElement>;
@@ -54,6 +54,11 @@ export const Link = (props: LinkProps) => {
   const [values, setValues] = useState<LinkFormValues>(EMPTY_VALUES);
   const [isImageTarget, setIsImageTarget] = useState(false);
   const [hasExistingLink, setHasExistingLink] = useState(false);
+  const { active, disabled } = useRichTextEditorState((e) =>
+    e
+      ? { active: e.isActive("link"), disabled: !e.isEditable }
+      : { active: false, disabled: true },
+  );
 
   if (!editor) return null;
 
@@ -137,8 +142,9 @@ export const Link = (props: LinkProps) => {
     <>
       <Button
         // ref={ref}
-        type={editor.isActive("link") ? "primary" : "default"}
+        type={active ? "primary" : "default"}
         icon={<LinkOutlined />}
+        disabled={disabled}
         onClick={openModal}
         {...props}
       />

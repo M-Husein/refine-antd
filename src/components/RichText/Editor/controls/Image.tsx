@@ -4,7 +4,7 @@ import { Button, Modal, type ButtonProps, type ModalProps, type UploadFile, type
 import { PictureOutlined } from "@ant-design/icons";
 import { NodeSelection } from "@tiptap/pm/state";
 import { FilePicker, type FilePickerProps } from "@/components/FilePicker";
-import { useRichTextEditor } from "../Context";
+import { useRichTextEditor, useRichTextEditorState } from "../Context";
 
 /** FilePicker config accepted by `<ImageControl />`. Excludes `children` & `ref` (managed internally). */
 type FilePickerConfig = Omit<FilePickerProps, "children" | "ref">;
@@ -84,6 +84,8 @@ export const Image = ({
   const [open, setOpen] = useState(false);
   // uids already handled in this modal session (onChange fires many times per file)
   const handled = useRef(new Set<string>());
+  const isEditable = useRichTextEditorState((e) => Boolean(e?.isEditable));
+  const isDisabled = disabled || !isEditable;
 
   if (!editor) return null;
 
@@ -92,7 +94,7 @@ export const Image = ({
     accept: "image/*",
     pastable: true,
     listType: "picture",
-    disabled,
+    disabled: isDisabled,
     // No upload endpoint: embed the image as a data URL.
     customRequest: filePicker?.action ? filePicker.customRequest : readAsDataUrl,
     webcam: true,
@@ -135,7 +137,7 @@ export const Image = ({
       <Button
         // ref={ref}
         icon={<PictureOutlined />}
-        disabled={disabled}
+        disabled={isDisabled}
         {...buttonProps}
         onClick={() => setOpen(true)}
       />
